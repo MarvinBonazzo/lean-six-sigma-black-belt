@@ -464,7 +464,7 @@ body::before{background:radial-gradient(55vw 55vw at 12% 8%,rgba(255,255,255,.05
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const root = document.documentElement;
   root.classList.add('arrived');
-  setTimeout(() => root.classList.remove('arrived'), 4200);
+  window.__arrivedT = setTimeout(() => root.classList.remove('arrived'), 4200);
 })();
 
 // opened modules
@@ -667,6 +667,11 @@ const Panel = (() => {
     try { history.replaceState(null, '', location.pathname + location.search + (l === 'it' ? '#it' : '')); } catch (err) {}
     const old = layer; layer = null; frame = null;
     old.classList.add('out'); document.body.style.overflow = before;
+    // play the summary's title animation again now that it can be seen (it ran under the comic on load)
+    if (scrollY < innerHeight && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      html.classList.remove('arrived'); void html.offsetWidth; html.classList.add('arrived');
+      clearTimeout(window.__arrivedT); window.__arrivedT = setTimeout(() => html.classList.remove('arrived'), 4400);
+    }
     setTimeout(() => old.remove(), 500); window.focus();
   }
   btn.addEventListener('click', e => { e.preventDefault(); if (document.querySelector('.panel.on') && window.history) { const c = document.getElementById('xclose'); if (c) c.click(); } open(); });
