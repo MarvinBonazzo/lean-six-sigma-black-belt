@@ -15,7 +15,11 @@
 html,body{height:100%}
 body{font-family:Figtree,system-ui,sans-serif;color:var(--txt);background:var(--bg);overflow:hidden;-webkit-tap-highlight-color:transparent}
 .prog{position:fixed;left:0;right:0;bottom:0;height:5px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);transition:transform .45s ease;z-index:20}
-.topbar{position:fixed;top:14px;right:14px;z-index:25}
+.topbar{position:fixed;top:14px;right:14px;z-index:25;display:flex;align-items:center;gap:8px}
+.skip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--txt);color:var(--bg);font-size:.86rem;font-weight:600;text-decoration:none;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+.skip:hover{background:#fff}
+.skip .s{display:none}
+@media(max-width:600px){.skip .l{display:none}.skip .s{display:inline}.skip{padding:0 12px}}
 .lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
 .lang button{font:inherit;font-size:.8rem;letter-spacing:.12em;color:var(--txt-soft);background:none;border:0;border-radius:999px;min-width:42px;min-height:32px;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--txt);color:var(--bg)}
@@ -26,7 +30,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .scr.on{opacity:1;visibility:visible;transition:opacity .45s ease}
 .scr::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(90vmax 70vmax at 50% 42%,color-mix(in srgb,var(--glow,#3a3128) 20%,transparent),transparent 60%)}
 /* beat */
-.chip{position:absolute;top:16px;left:16px;right:120px;display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--txt-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{position:absolute;top:16px;left:16px;right:390px;display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--txt-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.chip{right:200px}}
 .chip span{flex:none;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--txt);background:color-mix(in srgb,var(--acc) 70%,transparent);padding:4px 10px;border-radius:999px}
 .box{position:relative;display:grid;gap:16px;width:min(1080px,100%,calc((100svh - 150px) * 1.538))}
 .box.n2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(1180px,100%,calc((100svh - 150px) * 3.1))}
@@ -121,7 +126,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </style>
 </head>
 <body class="at-start">
-<div class="topbar"><div class="lang" role="group" aria-label="Lingua / Language"><button type="button" data-lang="it" aria-pressed="true">IT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div>
+<div class="topbar"><a class="skip to-summary" id="skip" href="./"></a><div class="lang" role="group" aria-label="Lingua / Language"><button type="button" data-lang="it" aria-pressed="true">IT</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></div>
 <main id="story" aria-live="polite"></main>
 <div class="hint" id="hint" aria-hidden="true"></div>
 <div class="prog" id="prog"></div>
@@ -247,10 +252,10 @@ const NARR = { skin: '#c99a72', hair: '#1d1612', shirt: '#2f3a4a', peep: { hair:
 const UI = {
   it: { principle: 'Il principio', mod: 'Modulo', chap: 'Capitolo', prev: 'Indietro', next: 'Avanti', dur: 'Durata', min: 'min',
     keys: 'Usa le <b>frecce della tastiera</b> per vedere la storia!', touch: 'Scorri con il dito per vedere la storia!', nudgeK: 'Usa <b>→</b> per andare avanti e <b>←</b> per tornare indietro', nudgeT: 'Scorri verso <b>sinistra</b> per andare avanti, verso <b>destra</b> per tornare indietro',
-    more: 'Vuoi saperne di più?', open: 'Apri il riassunto interattivo', again: '↺ Ricomincia' },
+    more: 'Vuoi saperne di più?', open: 'Vai al riassunto interattivo', again: '↺ Ricomincia', skipL: 'Vai direttamente al riassunto', skipS: 'Riassunto' },
   en: { principle: 'The principle', mod: 'Module', chap: 'Chapter', prev: 'Back', next: 'Next', dur: 'Duration', min: 'min',
     keys: 'Use your <b>keyboard arrows</b> to view the story!', touch: 'Swipe to view the story!', nudgeK: 'Use <b>→</b> to go forward and <b>←</b> to go back', nudgeT: 'Swipe <b>left</b> to go forward, <b>right</b> to go back',
-    more: 'Want to know more?', open: 'Open the interactive summary', again: '↺ Start again' }
+    more: 'Want to know more?', open: 'Go to the interactive summary', again: '↺ Start again', skipL: 'Go straight to the summary', skipS: 'Summary' }
 };
 const BULB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const KEYS = `<svg class="kb" viewBox="0 0 132 86" aria-hidden="true"><rect x="1" y="1" width="130" height="84" rx="12" fill="rgba(255,255,255,.08)"/>
@@ -281,8 +286,8 @@ function screens() {
     si++;
   }));
   const E2 = S.end;
-  out.push(`<section class="scr end" data-s="${si}"><div class="endc"><span class="tag">${BULB}${tr(S.tag)}</span><h2>${u.more}</h2><p>${tr(E2.p)}</p>
-    <a class="btn" href="${E2.link}${LANG === 'it' ? '#it' : ''}" target="_blank" rel="noopener">${u.open} ↗</a>
+  out.push(`<section class="scr end" data-s="${si}"><div class="endc">${S.tag ? `<span class="tag">${BULB}${tr(S.tag)}</span>` : ''}<h2>${u.more}</h2><p>${tr(E2.p)}</p>
+    <a class="btn to-summary" href="./${LANG === 'it' ? '#it' : ''}">${u.open} →</a>
     <button type="button" class="again" data-go="0">${u.again}</button><p class="fine">${tr(E2.fine)}</p></div></section>`);
   STEPS.push({ s: si, k: 0 });
   return out.join('');
@@ -294,6 +299,7 @@ function render() {
   const mins = Math.max(2, Math.round(STEPS.length * 4.5 / 60));
   document.getElementById('story').innerHTML = html.replace('<p class="dur"></p>', `<p class="dur"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>${UI[LANG].dur}: ${mins} ${UI[LANG].min}</p>`);
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  const sk = document.getElementById('skip'), uu = UI[LANG]; sk.innerHTML = `<span class="l">${uu.skipL}</span><span class="s">${uu.skipS}</span> →`; sk.href = './' + (LANG === 'it' ? '#it' : '');
   document.getElementById('hint').innerHTML = `<div class="keys">${KEYS}</div><p class="note-y" id="hintnote"></p>`;
   CUR = Math.min(CUR, STEPS.length - 1); SHOWN = -1; apply();
 }
@@ -328,6 +334,8 @@ function init() {
     render();
   }));
   const jump = +new URLSearchParams(location.search).get('step'); if (jump > 0) CUR = jump;
+  // inside the course page the comic is a layer: ask the page to close it, in the language chosen here
+  document.addEventListener('click', e => { const t = e.target.closest('.to-summary'); if (t && window.parent !== window) { e.preventDefault(); window.parent.postMessage({ type: 'comic-skip', lang: LANG }, '*'); } });
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (g) { go(+g.dataset.go); return; }
     if (!TOUCH && !e.target.closest('button, a, .lang')) nudge();
@@ -474,7 +482,7 @@ const STORY = {
     ] }
   ],
   end: {
-    p: H('Il check-in delle 15 usa solo alcuni strumenti. Nel riassunto interattivo trovi tutto il corso Lean Six Sigma Black Belt, modulo per modulo, con un simulatore Cp/Cpk, il calcolo del takt time e molti altri esempi di hospitality.', 'The 3 pm check-in uses only a few tools. In the interactive summary you\'ll find the whole Lean Six Sigma Black Belt course, module by module, with a Cp/Cpk simulator, a takt time calculator and many more hospitality examples.'),
+    p: H('Questa storia usa solo alcuni strumenti. Nel riassunto interattivo trovi tutto il corso Lean Six Sigma Black Belt, modulo per modulo, con un simulatore Cp/Cpk, il calcolo del takt time e molti altri esempi di hospitality.', 'This story uses only a few tools. In the interactive summary you\'ll find the whole Lean Six Sigma Black Belt course, module by module, with a Cp/Cpk simulator, a takt time calculator and many more hospitality examples.'),
     link: 'https://marvinbonazzo.github.io/lean-six-sigma-black-belt/',
     fine: H('Personaggi disegnati con Open Peeps di Pablo Stanley (CC0). Storia, personaggi, disegni e numeri sono inventati per raccontare quello che ho imparato nel corso, finanziato dal Learning Budget di Bob W. Non affiliato con The Council for Six Sigma Certification. Marvin.', 'Characters drawn with Open Peeps by Pablo Stanley (CC0). Story, characters, drawings and numbers are made up to tell what I learned in the course, funded by Bob W.\'s Learning Budget. Not affiliated with The Council for Six Sigma Certification. Marvin.')
   }

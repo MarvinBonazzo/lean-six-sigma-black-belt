@@ -603,5 +603,30 @@ const Panel = (() => {
   upd();
 })();
 </script>
+<style>
+.comic-layer{position:fixed;inset:0;z-index:2147483000;background:#16130f;transition:opacity .45s ease}
+.comic-layer.out{opacity:0;pointer-events:none}
+.comic-layer iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+</style>
+<script>
+// The course opens with its comic, laid over the summary. "Go straight to the summary" (or the comic's last button) closes it.
+(() => {
+  if (/^#(module|modulo)-\d+$/.test(location.hash)) return; // a direct link to a module opens the summary straight away
+  const lg = document.documentElement.classList.contains('en') ? 'en' : 'it';
+  const layer = document.createElement('div'), f = document.createElement('iframe');
+  layer.className = 'comic-layer'; f.src = 'fumetto.html#' + lg; f.title = lg === 'it' ? 'Fumetto' : 'Comic';
+  layer.appendChild(f); document.body.appendChild(layer);
+  const before = document.body.style.overflow; document.body.style.overflow = 'hidden';
+  f.addEventListener('load', () => { try { f.contentWindow.focus(); } catch (e) {} });
+  addEventListener('message', e => {
+    if (e.source !== f.contentWindow || !e.data || e.data.type !== 'comic-skip') return;
+    const l = e.data.lang === 'en' ? 'en' : 'it';
+    if (window.HLsetLang) window.HLsetLang(l);
+    try { history.replaceState(null, '', location.pathname + location.search + (l === 'it' ? '#it' : '')); } catch (err) {}
+    layer.classList.add('out'); document.body.style.overflow = before;
+    setTimeout(() => layer.remove(), 500); window.focus();
+  });
+})();
+</script>
 </body>
 </html>

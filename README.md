@@ -10,7 +10,7 @@ The idea: every tool is applied twice, once to hospitality processes and once to
 
 ## The comic
 
-The same lessons told as a short comic, step by step: [lean-six-sigma-black-belt/fumetto.html](https://marvinbonazzo.github.io/lean-six-sigma-black-belt/fumetto.html) (Italian and English; use the ← → arrow keys, or swipe on a phone). The story and characters are made up; the characters are drawn with [Open Peeps](https://www.openpeeps.com/) by Pablo Stanley (CC0).
+The page opens with a short comic that tells the same lessons step by step (use the ← → arrow keys, or swipe on a phone). The **Go straight to the summary** button, top right, skips it. The comic on its own: [fumetto.html](https://marvinbonazzo.github.io/lean-six-sigma-black-belt/fumetto.html). The story and characters are made up; the characters are drawn with [Open Peeps](https://www.openpeeps.com/) by Pablo Stanley (CC0).
 
 ## What's inside
 
